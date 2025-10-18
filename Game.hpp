@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include "Grid.hpp"
 
 class Game
 {
@@ -8,26 +9,32 @@ public:
 	void run();
 
 private:
-	enum DirectionEnum {
-		NONE,
-		LEFT,
-		RIGHT,
-		UP,
-		DOWN
-	};
+
 
 	sf::RenderWindow window;
 	sf::CircleShape player;
 	float playerSpeed;
 	DirectionEnum direction;
+	DirectionEnum queuedDirection;
 
-	float gridWidth;
-	float gridHeight;
-	std::vector<std::string> map_layout;
+	sf::Font font; 
+	int score;
+
+	Grid grid;
+
+	Tile* playerTile;
+
+	std::list<sf::CircleShape> foodList;
 
 	void handleEvents();
 	void render();
-	void mapRender();
 	void update();
+
+	void defineFood();
+
+	void updatePlayerTile();
+
+	void takeTurn(DirectionEnum newDirection);
+	bool isNearCenter();
 };
 

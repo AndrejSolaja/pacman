@@ -2,7 +2,7 @@
 #include <iostream>
 
 
-Grid::Grid(std::vector<std::string> gridLayout)
+Grid::Grid(std::vector<std::string> gridLayout) : gridBackground(ResourceManager::instance().getTexture("resources/sprites.png"))
 {
 	rowCnt = gridLayout.size();
 	colCnt = gridLayout[0].size();
@@ -16,6 +16,17 @@ Grid::Grid(std::vector<std::string> gridLayout)
 
 	for (int i = 0; i < rowCnt; i++) {
 		for (int j = 0; j < colCnt; j++) {
+			auto tileType = Tile::TileType::LEGAL;
+			auto foodType = Tile::FoodType::NONE;
+			if (gridLayout[i][j] == 'X')
+				tileType = Tile::TileType::WALL;
+			if (gridLayout[i][j] == 'O')
+				tileType = Tile::TileType::GHOST_START;
+			if (gridLayout[i][j] == '.')
+				foodType = Tile::FoodType::BASIC;
+			if (gridLayout[i][j] == '@')
+				foodType = Tile::FoodType::BIG;
+
 			Tile tile = Tile(
 				i,
 				j,
@@ -27,11 +38,15 @@ Grid::Grid(std::vector<std::string> gridLayout)
 					static_cast<float>(TILE_SIZE),
 					static_cast<float>(TILE_SIZE)
 				),
-				gridLayout[i][j] == 'X' ? Tile::WALL : Tile::LEGAL
+				tileType,
+				foodType
 			);
 			grid[i][j] = tile;
 		}
 	}
+	gridBackground.setTextureRect(sf::IntRect({ 228, 0 }, { 224, 248 }));
+	gridBackground.setPosition({ 0.f, TILE_SIZE * GRID_TOP_OFFSET * 1.f });
+	gridBackground.setScale({ SCALE * 1.f, SCALE * 1.f });
 
 }
 
@@ -42,10 +57,21 @@ bool Grid::isShapeInTile(const sf::Shape& shape, const Tile& tile)
 	return tile.getRectangle().getGlobalBounds().contains(shapeCenter);
 }
 
-void Grid::render(sf::RenderWindow& window) {
+bool Grid::isShapeInTile(const sf::Sprite& shape, const Tile& tile)
+{
+	sf::FloatRect bounds = shape.getGlobalBounds();
+	sf::Vector2f shapeCenter = sf::Vector2f(bounds.position.x + bounds.size.x / 2.f, bounds.position.y + bounds.size.y / 2.f);
+	return tile.getRectangle().getGlobalBounds().contains(shapeCenter);
+}
+
+void Grid::render(sf::RenderWindow& window, bool showGrid) {
+	window.draw(gridBackground);
 	for (int i = 0; i < rowCnt; i++) {
 		for (int j = 0; j < colCnt; j++) {
-			window.draw(grid[i][j].getRectangle());
+			if(showGrid)
+				window.draw(grid[i][j].getRectangle());
+			if(grid[i][j].hasFood())
+				window.draw(grid[i][j].getFoodSprite());
 		}
 	}
 

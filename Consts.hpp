@@ -1,0 +1,13 @@
+#pragma once
+
+#define ORIGINAL_RESOLUTION_X 224
+#define ORIGINAL_RESOLUTION_Y 288
+#define RESOLUTION_X 672
+#define RESOLUTION_Y 864
+#define SCALE 3
+
+#define GRID_TOP_OFFSET 3
+#define GRID_BOTTOM_OFFSET 2
+#define TILE_SIZE 24
+#define GRID_COL_COUNT 28
+#define GRID_ROW_COUNT 31

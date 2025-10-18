@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "Grid.hpp"
+#include "Actor.hpp"
 
 class Game
 {
@@ -12,28 +13,26 @@ private:
 
 
 	sf::RenderWindow window;
+
+	sf::Font font;
+	int score;
+
+	Grid grid;
+	Tile* playerTile;
+	bool showGrid;
+
+	// Player TODO : DELETE
 	sf::CircleShape player;
 	float playerSpeed;
 	DirectionEnum direction;
 	DirectionEnum queuedDirection;
-
-	sf::Font font; 
-	int score;
-
-	Grid grid;
-
-	Tile* playerTile;
-
-	std::list<sf::CircleShape> foodList;
+	// ====================
 
 	void handleEvents();
 	void render();
 	void update();
 
-	void defineFood();
-
 	void updatePlayerTile();
-
 	void takeTurn(DirectionEnum newDirection);
 	bool isNearCenter();
 };

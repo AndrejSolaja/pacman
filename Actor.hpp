@@ -1,0 +1,29 @@
+#pragma once
+#include "SFML/Graphics.hpp"
+#include "ResourceManager.hpp"
+#include "Grid.hpp"
+
+class Actor 
+{
+public:
+	Actor(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionEnum direction);
+
+	void setSpeed(float newSpeed) { speed = newSpeed;}
+	float getSpeed() const { return speed; }
+	void setDirection(DirectionEnum newDirection) { direction = newDirection; }
+	DirectionEnum getDirection() const { return direction; }
+	void setQueuedDirection(DirectionEnum newDirection) { queuedDirection = newDirection; }
+	DirectionEnum getQueuedDirection() const { return queuedDirection; }
+
+	void updateActorTile(Grid& grid);
+
+
+	virtual ~Actor() = default;
+
+private:
+	sf::Sprite sprite;
+	float speed;
+	DirectionEnum direction, queuedDirection = DirectionEnum::NONE;
+	Tile* currentTile;
+};
+

@@ -1,7 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "Grid.hpp"
-#include "Actor.hpp"
+#include "Pacman.hpp"
 
 class Game
 {
@@ -10,7 +10,6 @@ public:
 	void run();
 
 private:
-
 
 	sf::RenderWindow window;
 
@@ -21,19 +20,12 @@ private:
 	Tile* playerTile;
 	bool showGrid;
 
-	// Player TODO : DELETE
-	sf::CircleShape player;
-	float playerSpeed;
-	DirectionEnum direction;
-	DirectionEnum queuedDirection;
-	// ====================
+	Pacman pacman;
 
 	void handleEvents();
 	void render();
 	void update();
 
-	void updatePlayerTile();
-	void takeTurn(DirectionEnum newDirection);
 	bool isNearCenter();
 };
 

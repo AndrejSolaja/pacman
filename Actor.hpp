@@ -14,9 +14,12 @@ public:
 	DirectionEnum getDirection() const { return direction; }
 	void setQueuedDirection(DirectionEnum newDirection) { queuedDirection = newDirection; }
 	DirectionEnum getQueuedDirection() const { return queuedDirection; }
+	sf::Sprite& getSprite()  { return sprite; }
+	Tile* getCurrentTile() { return currentTile; }
 
 	void updateActorTile(Grid& grid);
-
+	void render(sf::RenderWindow& window);
+	void takeTurn(DirectionEnum newDirection);
 
 	virtual ~Actor() = default;
 

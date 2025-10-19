@@ -28,3 +28,17 @@ void Actor::updateActorTile(Grid& grid)
         }
     }
 }
+
+void Actor::render(sf::RenderWindow& window) {
+    window.draw(sprite);
+}
+
+void Actor::takeTurn(DirectionEnum newDirection) {
+    // allign player to center
+    sf::Vector2f center = currentTile->getCenterPosition();
+
+    if (!isReverse(direction, newDirection))
+        sprite.setPosition(center);
+
+    direction = newDirection;
+}

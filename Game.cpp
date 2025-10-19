@@ -6,23 +6,10 @@
 #include "Consts.hpp"
 
 Game::Game()
-    :window(sf::VideoMode({ RESOLUTION_X, RESOLUTION_Y }), "Pac-Man"),
-    player(11),
-    playerSpeed(1.25),
-    direction(DirectionEnum::RIGHT),
-    queuedDirection(DirectionEnum::NONE)
-
+    :window(sf::VideoMode({ RESOLUTION_X, RESOLUTION_Y }), "Pac-Man")
 {
     window.setFramerateLimit(60);
-    player.setFillColor(sf::Color::Yellow);
-    // Cell row=26, col=13 is left part of starting 2 
-
-    player.setOrigin({ player.getLocalBounds().size.x / 2.f, player.getLocalBounds().size.y / 2.f });
-    player.setPosition({ 13.5 * 24, 26.5 * 24 });
     
-   
-    
-
     // 31x28 playable
     // 3 offset up
     // 2 offset down
@@ -60,16 +47,10 @@ Game::Game()
         "XXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     };
 
- 
     //Init grid
     grid = Grid(gridLayout);
-    // Find starting player tile
-    updatePlayerTile();
-    // Set him to starting position between 2 tiles
-    //player.setPosition(playerTile->getCenterPosition());
-    //player.move({ 13.f , 0 });
-    
 
+    
 }
 
 void Game::run()
@@ -117,12 +98,12 @@ void Game::handleEvents()
                 newDirection = DirectionEnum::UP;
             }
             
-
-            if (newDirection == direction) {
-                queuedDirection = DirectionEnum::NONE;
+            // Ignore multiple clicks in same direction
+            if (newDirection == pacman.getDirection()) {
+                pacman.setQueuedDirection(DirectionEnum::NONE);
             }
             else {
-                queuedDirection = newDirection;
+                pacman.setQueuedDirection(newDirection);
             }
             
         }
@@ -134,74 +115,35 @@ void Game::render()
     window.clear();
 
     // Grid
-
     grid.render(window , showGrid);
 
-    
-
-    // Player 
-    window.draw(player);
-    
-    
-    // Foods 
-    /*for (auto x : foodList) {
-        window.draw(x);
-    }*/
+    // Pacman 
+    pacman.render(window);
 
     //Score
     sf::Text score_text(ResourceManager::instance().getFont("resources/Emulogic-zrEw.ttf"));
-    /*score_text.setString(std::to_string(score));*/
     score_text.setString("Score:" + std::to_string(score));
     score_text.setCharacterSize(24);
     score_text.setPosition({ 300.f, 30.f });
-    
     window.draw(score_text);
-
-   
 
     window.display();
 }
 
 
-void Game::updatePlayerTile()
-{
-    for (int i = 0; i < grid.getRowCnt(); i++) {
-        for (int j = 0; j < grid.getColCnt(); j++) {
-            if (grid.isShapeInTile(player, grid.getGrid()[i][j])) {
-                if (playerTile != nullptr) {
-                    Tile* previousTile = playerTile;
-                    previousTile->getRectangle().setFillColor(sf::Color::Transparent);
-                }
-                playerTile = &grid.getGrid()[i][j];
-                playerTile->getRectangle().setFillColor(sf::Color::Red);
-            }
-            
-        }
-    }
-   
 
-}
 
-void Game::takeTurn(DirectionEnum newDirection)
-{
-    // allign player to center
-    sf::Vector2f center = playerTile->getCenterPosition();
-
-    if (!isReverse(direction, newDirection))
-        player.setPosition(center);
-
-    direction = newDirection;
-
-}
 
 bool Game::isNearCenter()
 {
     // Check if player center is near playerTile center
-    sf::Vector2f playerPosition = player.getPosition();
-    sf::Vector2f tileCenterPosition = playerTile->getCenterPosition();
+    sf::Vector2f pacmanPosition = pacman.getSprite().getPosition();
+
+    //sf::Vector2f playerPosition = player.getPosition();
+    sf::Vector2f tileCenterPosition = pacman.getCurrentTile()->getCenterPosition();
     
-    float diff = std::max(std::abs(playerPosition.x - tileCenterPosition.x),
-                            std::abs(playerPosition.y - tileCenterPosition.y));
+    float diff = std::max(std::abs(pacmanPosition.x - tileCenterPosition.x),
+                            std::abs(pacmanPosition.y - tileCenterPosition.y));
 
     return diff < 2.0;
 
@@ -210,50 +152,51 @@ bool Game::isNearCenter()
 
 void Game::update()
 {
-    updatePlayerTile();
+    pacman.updateActorTile(grid);
 
     //Turns
-    if (queuedDirection != DirectionEnum::NONE) {
-        Tile* nextTile = grid.nextTile(playerTile, queuedDirection);
-        if (nextTile->isLegal() && (isNearCenter() || isReverse(direction , queuedDirection))) {
-            takeTurn(queuedDirection);
-            queuedDirection = DirectionEnum::NONE;
+    if (pacman.getQueuedDirection() != DirectionEnum::NONE) {
+        Tile* nextTile = grid.nextTile(pacman.getCurrentTile(), pacman.getQueuedDirection());
+        if (nextTile->isLegal() && (isNearCenter() || isReverse(pacman.getDirection(), pacman.getQueuedDirection()))) {
+            pacman.takeTurn(pacman.getQueuedDirection());
+            pacman.setQueuedDirection(DirectionEnum::NONE);
+  
         }
     }
 
     // Real Movement 
-    if (direction == DirectionEnum::LEFT) {
-        player.move({ -playerSpeed, 0 });
+    if (pacman.getDirection() == DirectionEnum::LEFT) {
+        pacman.getSprite().move({-pacman.getSpeed(), 0});
     }
-    if (direction == DirectionEnum::RIGHT) {
-        player.move({ playerSpeed, 0 });
+    if (pacman.getDirection() == DirectionEnum::RIGHT) {
+        pacman.getSprite().move({ pacman.getSpeed(), 0 });
     }
-    if (direction == DirectionEnum::DOWN) {
-        player.move({ 0, playerSpeed });
+    if (pacman.getDirection() == DirectionEnum::DOWN) {
+        pacman.getSprite().move({ 0, pacman.getSpeed() });
     }
-    if (direction == DirectionEnum::UP) {
-        player.move({ 0, -playerSpeed });
+    if (pacman.getDirection() == DirectionEnum::UP) {
+        pacman.getSprite().move({ 0, -pacman.getSpeed() });
     }
 
 
     //Collision with wall
-    Tile* nextTile = grid.nextTile(playerTile, direction);
+    Tile* nextTile = grid.nextTile(pacman.getCurrentTile(), pacman.getDirection());
     if (!nextTile->isLegal() && isNearCenter()) {
-        player.setPosition(playerTile->getCenterPosition());
-        direction = DirectionEnum::NONE;
+        pacman.getSprite().setPosition(pacman.getCurrentTile()->getCenterPosition());
+        pacman.setDirection(DirectionEnum::NONE);;
     }
 
     // Check if outside of map for teleport
-    if (player.getPosition().x < - player.getLocalBounds().size.x) {
-        player.setPosition(nextTile->getCenterPosition() + sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
+    if (pacman.getSprite().getPosition().x < -pacman.getSprite().getLocalBounds().size.x) {
+        pacman.getSprite().setPosition(nextTile->getCenterPosition() + sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
     }
-    if (player.getPosition().x > RESOLUTION_X + player.getLocalBounds().size.x) {
-        player.setPosition(nextTile->getCenterPosition() - sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
+    if (pacman.getSprite().getPosition().x > RESOLUTION_X + pacman.getSprite().getLocalBounds().size.x) {
+        pacman.getSprite().setPosition(nextTile->getCenterPosition() - sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
     }
 
     // Check if eating food
-    if (playerTile->hasFood() && isNearCenter()) {
-        score += playerTile->eatFood();
+    if (pacman.getCurrentTile()->hasFood() && isNearCenter()) {
+        score += pacman.getCurrentTile()->eatFood();
     }
 
 

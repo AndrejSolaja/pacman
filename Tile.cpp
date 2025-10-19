@@ -36,7 +36,7 @@ int Tile::eatFood()
 {
 	foodActive = false;
 	if (foodType == FoodType::BASIC)
-		return 100;
+		return 10;
 	if (foodType == FoodType::BIG)
-		return 500;
+		return 50;
 }

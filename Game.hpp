@@ -24,7 +24,7 @@ private:
 
 	void handleEvents();
 	void render();
-	void update();
+	void update(float delta);
 
 	bool isNearCenter();
 };

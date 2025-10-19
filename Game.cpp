@@ -55,12 +55,13 @@ Game::Game()
 
 void Game::run()
 {
-
+    sf::Clock clock;
     while (window.isOpen())
     {
+        float dt = clock.restart().asSeconds();
+
         handleEvents();
-        
-        update();
+        update(dt);
         render();
 
         //std::cout << "Direction: " << direction << " Queued: " << queuedDirection << std::endl;
@@ -131,9 +132,6 @@ void Game::render()
 }
 
 
-
-
-
 bool Game::isNearCenter()
 {
     // Check if player center is near playerTile center
@@ -145,14 +143,14 @@ bool Game::isNearCenter()
     float diff = std::max(std::abs(pacmanPosition.x - tileCenterPosition.x),
                             std::abs(pacmanPosition.y - tileCenterPosition.y));
 
-    return diff < 2.0;
+    return diff < PACMAN_START_SPEED ;
 
 }
 
-
-void Game::update()
+void Game::update(float delta)
 {
     pacman.updateActorTile(grid);
+    pacman.updateAnimation(delta);
 
     //Turns
     if (pacman.getQueuedDirection() != DirectionEnum::NONE) {

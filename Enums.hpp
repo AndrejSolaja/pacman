@@ -9,6 +9,14 @@ enum class DirectionEnum {
 	DOWN
 };
 
+enum class GhostState {
+	BASE,
+	CHASE,
+	SCATTER,
+	FRIGHTENED,
+	DEAD
+};
+
 inline std::ostream& operator<<(std::ostream& os, DirectionEnum dir) {
 	switch (dir) {
 	case DirectionEnum::NONE:  return os << "NONE";

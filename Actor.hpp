@@ -2,6 +2,8 @@
 #include "SFML/Graphics.hpp"
 #include "ResourceManager.hpp"
 #include "Grid.hpp"
+#include "AnimationController.hpp"
+#include "Consts.hpp"
 
 class Actor 
 {
@@ -21,6 +23,8 @@ public:
 	void render(sf::RenderWindow& window);
 	void takeTurn(DirectionEnum newDirection);
 
+	void updateAnimation(float delta) { animationController.update(delta, direction); }
+
 	virtual ~Actor() = default;
 
 private:
@@ -28,5 +32,8 @@ private:
 	float speed;
 	DirectionEnum direction, queuedDirection = DirectionEnum::NONE;
 	Tile* currentTile;
+
+protected:
+	AnimationController animationController;
 };
 

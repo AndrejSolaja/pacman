@@ -42,3 +42,5 @@ void Actor::takeTurn(DirectionEnum newDirection) {
 
     direction = newDirection;
 }
+
+

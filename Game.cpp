@@ -6,14 +6,8 @@
 #include "Consts.hpp"
 
 Game::Game()
-    :window(sf::VideoMode({ RESOLUTION_X, RESOLUTION_Y }), "Pac-Man")
-{
-    window.setFramerateLimit(60);
-    
-    // 31x28 playable
-    // 3 offset up
-    // 2 offset down
-    std::vector<std::string> gridLayout = {
+    :window(sf::VideoMode({ RESOLUTION_X, RESOLUTION_Y }), "Pac-Man"), 
+    grid(std::vector<std::string>{
         "XXXXXXXXXXXXXXXXXXXXXXXXXXXX",
         "X............XX............X",
         "X.XXXX.XXXXX.XX.XXXXX.XXXX.X",
@@ -45,11 +39,12 @@ Game::Game()
         "X.XXXXXXXXXX.XX.XXXXXXXXXX.X",
         "X..........................X",
         "XXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-    };
+        }),
+    pacman(&grid),
+    blinky(&grid)
+{
 
-    //Init grid
-    grid = Grid(gridLayout);
-
+    window.setFramerateLimit(60);
     
 }
 
@@ -120,10 +115,11 @@ void Game::render()
 
     // Pacman 
     pacman.render(window);
+    blinky.render(window);
 
     //Score
     sf::Text score_text(ResourceManager::instance().getFont("resources/Emulogic-zrEw.ttf"));
-    score_text.setString("Score:" + std::to_string(score));
+    score_text.setString("Score:" + std::to_string(pacman.getScore()));
     score_text.setCharacterSize(24);
     score_text.setPosition({ 300.f, 30.f });
     window.draw(score_text);
@@ -131,76 +127,16 @@ void Game::render()
     window.display();
 }
 
-
-bool Game::isNearCenter()
-{
-    // Check if player center is near playerTile center
-    sf::Vector2f pacmanPosition = pacman.getSprite().getPosition();
-
-    //sf::Vector2f playerPosition = player.getPosition();
-    sf::Vector2f tileCenterPosition = pacman.getCurrentTile()->getCenterPosition();
-    
-    float diff = std::max(std::abs(pacmanPosition.x - tileCenterPosition.x),
-                            std::abs(pacmanPosition.y - tileCenterPosition.y));
-
-    return diff < PACMAN_START_SPEED ;
-
-}
-
 void Game::update(float delta)
 {
     pacman.updateActorTile(grid);
     pacman.updateAnimation(delta);
+    pacman.updateMovement();
 
-    //Turns
-    if (pacman.getQueuedDirection() != DirectionEnum::NONE) {
-        Tile* nextTile = grid.nextTile(pacman.getCurrentTile(), pacman.getQueuedDirection());
-        if (nextTile->isLegal() && (isNearCenter() || isReverse(pacman.getDirection(), pacman.getQueuedDirection()))) {
-            pacman.takeTurn(pacman.getQueuedDirection());
-            pacman.setQueuedDirection(DirectionEnum::NONE);
-  
-        }
-    }
-
-    // Real Movement 
-    if (pacman.getDirection() == DirectionEnum::LEFT) {
-        pacman.getSprite().move({-pacman.getSpeed(), 0});
-    }
-    if (pacman.getDirection() == DirectionEnum::RIGHT) {
-        pacman.getSprite().move({ pacman.getSpeed(), 0 });
-    }
-    if (pacman.getDirection() == DirectionEnum::DOWN) {
-        pacman.getSprite().move({ 0, pacman.getSpeed() });
-    }
-    if (pacman.getDirection() == DirectionEnum::UP) {
-        pacman.getSprite().move({ 0, -pacman.getSpeed() });
-    }
-
-
-    //Collision with wall
-    Tile* nextTile = grid.nextTile(pacman.getCurrentTile(), pacman.getDirection());
-    if (!nextTile->isLegal() && isNearCenter()) {
-        pacman.getSprite().setPosition(pacman.getCurrentTile()->getCenterPosition());
-        pacman.setDirection(DirectionEnum::NONE);;
-    }
-
-    // Check if outside of map for teleport
-    if (pacman.getSprite().getPosition().x < -pacman.getSprite().getLocalBounds().size.x) {
-        pacman.getSprite().setPosition(nextTile->getCenterPosition() + sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
-    }
-    if (pacman.getSprite().getPosition().x > RESOLUTION_X + pacman.getSprite().getLocalBounds().size.x) {
-        pacman.getSprite().setPosition(nextTile->getCenterPosition() - sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
-    }
-
-    // Check if eating food
-    if (pacman.getCurrentTile()->hasFood() && isNearCenter()) {
-        score += pacman.getCurrentTile()->eatFood();
-    }
-
-
-  
-
-
-    
+    blinky.updateActorTile(grid);
+    blinky.updateAnimation(delta);
+    blinky.updateTarget(pacman);
+    blinky.updateNextDirection();
+    blinky.updateMovement();
 
 }

@@ -1,6 +1,7 @@
 #include "Grid.hpp"
 #include <iostream>
-
+#include <queue>
+#include <unordered_set>
 
 Grid::Grid(std::vector<std::string> gridLayout) : gridBackground(ResourceManager::instance().getTexture("resources/sprites.png"))
 {
@@ -103,18 +104,49 @@ Tile* Grid::nextTile(Tile* srcTile, DirectionEnum direction)
 		newRow = currentRow;
 		break;
 	}
-	if (newCol == -1) {
-		int a = 3;
-		a++;
-	}
 
-	newCol = ((newCol % getColCnt()) + getColCnt()) % getColCnt();
-	newRow = ((newRow % getRowCnt()) + getRowCnt()) % getRowCnt();
+	newCol = ((newCol % colCnt) + colCnt) % colCnt;
+	newRow = ((newRow % rowCnt) + rowCnt) % rowCnt;
 
-	if (newCol == 0) {
-		int a = 3;
-		a++;
-	}
 	return &grid[newRow][newCol];
+
+}
+
+float Grid::tileDistance(Tile* tile1, Tile* tile2)
+{
+	std::unordered_set<Tile*> visited;
+	std::vector<DirectionEnum> allDirections = { DirectionEnum::UP, DirectionEnum::DOWN, DirectionEnum::LEFT, DirectionEnum::RIGHT };
+	int distance = 0;
+
+	std::queue<Tile*> que;
+	que.push(tile1);
+
+	while (!que.empty()) {
+		int n = que.size();
+		for (int i = 0; i < n; i++) {
+			Tile* curr = que.front();
+			que.pop();
+
+			visited.insert(curr);
+
+			for (auto x : allDirections) {
+				Tile* nextTile = this->nextTile(curr, x);
+				if (nextTile->isLegal() && visited.count(nextTile) == 0) {
+					que.push(nextTile);
+				}
+			}
+
+			// Found it
+			if (curr == tile2) {
+				return distance;
+			}
+
+		}
+		distance++;
+		
+
+	}
+
+	return distance;
 
 }

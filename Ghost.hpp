@@ -5,14 +5,14 @@ class Ghost : public Actor
 {
 public:
 
-	Ghost(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionEnum direction);
+	Ghost(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionEnum direction, Grid* grid, Tile* homeTile);
 
-	virtual void updateTarget() = 0;
-	virtual void updateNextDirection() = 0;
+	virtual void updateTarget(Actor& pacman) = 0;
+	void updateNextDirection();
 
 	void changeState(GhostState state) { state = state; }
 
-private:
+protected:
 	GhostState state;
 	Tile* homeTile;
 	Tile* targetTile;

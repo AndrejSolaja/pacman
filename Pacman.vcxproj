@@ -133,6 +133,7 @@
   <ItemGroup>
     <ClCompile Include="Actor.cpp" />
     <ClCompile Include="Animation.cpp" />
+    <ClCompile Include="Blinky.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Ghost.cpp" />
     <ClCompile Include="Grid.cpp" />
@@ -145,6 +146,7 @@
     <ClInclude Include="Actor.hpp" />
     <ClInclude Include="Animation.hpp" />
     <ClInclude Include="AnimationController.hpp" />
+    <ClInclude Include="Blinky.hpp" />
     <ClInclude Include="Consts.hpp" />
     <ClInclude Include="Game.hpp" />
     <ClInclude Include="Ghost.hpp" />

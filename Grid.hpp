@@ -17,6 +17,7 @@ public:
 	int getColCnt() const { return colCnt; }
 	int getRowCnt() const { return rowCnt; }
 	Tile* nextTile(Tile* srcTile, DirectionEnum direction);
+	float tileDistance(Tile* tile1, Tile* tile2);
 
 	
 private:

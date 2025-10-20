@@ -8,7 +8,7 @@
 class Actor 
 {
 public:
-	Actor(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionEnum direction);
+	Actor(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionEnum direction, Grid* grid);
 
 	void setSpeed(float newSpeed) { speed = newSpeed;}
 	float getSpeed() const { return speed; }
@@ -22,18 +22,19 @@ public:
 	void updateActorTile(Grid& grid);
 	void render(sf::RenderWindow& window);
 	void takeTurn(DirectionEnum newDirection);
+	bool isNearCenter();
+	virtual void updateMovement();
 
 	void updateAnimation(float delta) { animationController.update(delta, direction); }
 
 	virtual ~Actor() = default;
 
-private:
+protected:
 	sf::Sprite sprite;
 	float speed;
 	DirectionEnum direction, queuedDirection = DirectionEnum::NONE;
 	Tile* currentTile;
-
-protected:
 	AnimationController animationController;
+	Grid* grid;
 };
 

@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include "Grid.hpp"
 #include "Pacman.hpp"
+#include "Blinky.hpp"
 
 class Game
 {
@@ -14,13 +15,13 @@ private:
 	sf::RenderWindow window;
 
 	sf::Font font;
-	int score;
 
 	Grid grid;
 	Tile* playerTile;
 	bool showGrid;
 
 	Pacman pacman;
+	Blinky blinky;
 
 	void handleEvents();
 	void render();

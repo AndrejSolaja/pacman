@@ -37,3 +37,13 @@ inline bool isReverse(DirectionEnum dir1, DirectionEnum dir2) {
 	}
 	return false;
 }
+
+inline DirectionEnum getReverse(DirectionEnum dir) {
+	DirectionEnum ret = DirectionEnum::NONE;
+	if (dir == DirectionEnum::LEFT) ret = DirectionEnum::RIGHT;
+	else if (dir == DirectionEnum::RIGHT) ret = DirectionEnum::LEFT;
+	else if (dir == DirectionEnum::UP) ret = DirectionEnum::DOWN;
+	else if (dir == DirectionEnum::DOWN) ret = DirectionEnum::UP;
+
+	return ret;
+}

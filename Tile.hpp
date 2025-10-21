@@ -1,21 +1,11 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "ResourceManager.hpp"
+#include "Enums.hpp"
 
 class Tile
 {
 public:
-	enum TileType {
-		WALL,
-		LEGAL,
-		GHOST_START
-	};
-
-	enum FoodType {
-		NONE,
-		BASIC,
-		BIG
-	};
 
 	Tile() : foodSprite(ResourceManager::instance().getTexture("resources/sprites.png")) {}
 	Tile(int row, int col, sf::Vector2f position, sf::Vector2f tileSize, TileType tileType, FoodType foodType);
@@ -25,7 +15,7 @@ public:
 	sf::RectangleShape& getRectangle() { return rectangle; }
 	const sf::RectangleShape& getRectangle() const { return rectangle; }
 	TileType getTileType() const { return tileType; }
-	bool isLegal() const { return tileType == LEGAL; }
+	bool isLegal() const { return tileType == TileType::LEGAL; }
 	
 	sf::Vector2f getCenterPosition() const;
 	bool hasFood() const { return foodActive; }
@@ -40,7 +30,7 @@ private:
 	TileType tileType;
 
 	bool foodActive = false;
-	FoodType foodType = NONE;
+	FoodType foodType = FoodType::NONE;
 
 	sf::Sprite foodSprite;
 };

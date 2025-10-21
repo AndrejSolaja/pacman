@@ -1,14 +1,14 @@
 #pragma once
 #include "Actor.hpp"
+class Game;
 
-
-
-class Pacman : public Actor
+class Pacman : public Actor<PacmanState>
 {
 public:
 	Pacman(Grid* grid);
 
-	void updateMovement() override;
+	float getSpeed() const override;
+	void updateMovement(Game* game) override;
 	int getScore() const { return score; }
 
 private:

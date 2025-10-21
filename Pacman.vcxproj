@@ -134,11 +134,14 @@
     <ClCompile Include="Actor.cpp" />
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="Blinky.cpp" />
+    <ClCompile Include="Clyde.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Ghost.cpp" />
     <ClCompile Include="Grid.cpp" />
+    <ClCompile Include="Inky.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Pacman.cpp" />
+    <ClCompile Include="Pinky.cpp" />
     <ClCompile Include="ResourceManager.cpp" />
     <ClCompile Include="Tile.cpp" />
   </ItemGroup>
@@ -147,12 +150,15 @@
     <ClInclude Include="Animation.hpp" />
     <ClInclude Include="AnimationController.hpp" />
     <ClInclude Include="Blinky.hpp" />
+    <ClInclude Include="Clyde.hpp" />
     <ClInclude Include="Consts.hpp" />
     <ClInclude Include="Game.hpp" />
     <ClInclude Include="Ghost.hpp" />
     <ClInclude Include="Grid.hpp" />
     <ClInclude Include="Enums.hpp" />
+    <ClInclude Include="Inky.hpp" />
     <ClInclude Include="Pacman.hpp" />
+    <ClInclude Include="Pinky.hpp" />
     <ClInclude Include="ResourceManager.hpp" />
     <ClInclude Include="Tile.hpp" />
   </ItemGroup>

@@ -1,7 +1,10 @@
 #include "Actor.hpp"
 #include "Consts.hpp"
+#include "Enums.hpp"
+#include "Game.hpp"
 
-Actor::Actor(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionEnum direction, Grid* grid)
+template<typename StateEnum>
+Actor<StateEnum>::Actor(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionEnum direction, Grid* grid)
 	: sprite(ResourceManager::instance().getTexture("resources/sprites.png")), speed(speed), direction(direction), grid(grid)
 {
 	sprite.setTextureRect(intRect);
@@ -12,87 +15,89 @@ Actor::Actor(sf::IntRect intRect, sf::Vector2f position, float speed, DirectionE
 
 }
 
-void Actor::updateActorTile(Grid& grid)
+template<typename StateEnum>
+void Actor<StateEnum>::updateActorTile(Grid& grid)
 {
-	 for (int i = 0; i < grid.getRowCnt(); i++) {
-        for (int j = 0; j < grid.getColCnt(); j++) {
-            if (grid.isShapeInTile(sprite, grid.getGrid()[i][j])) {
-                if (currentTile != nullptr) {
-                    Tile* previousTile = currentTile;
-                    previousTile->getRectangle().setFillColor(sf::Color::Transparent);
-                }
-                currentTile = &grid.getGrid()[i][j];
-                currentTile->getRectangle().setFillColor(sf::Color::Red);
-            }
-            
-        }
-    }
+	for (int i = 0; i < grid.getRowCnt(); i++) {
+		for (int j = 0; j < grid.getColCnt(); j++) {
+			if (grid.isShapeInTile(sprite, grid.getGrid()[i][j])) {
+				currentTile = &grid.getGrid()[i][j];
+				return;
+			}
+		}
+	}
 }
 
-void Actor::render(sf::RenderWindow& window) {
-    window.draw(sprite);
+template<typename StateEnum>
+void Actor<StateEnum>::render(sf::RenderWindow& window) {
+	window.draw(sprite);
 }
 
-void Actor::takeTurn(DirectionEnum newDirection) {
-    // allign player to center
-    sf::Vector2f center = currentTile->getCenterPosition();
+template<typename StateEnum>
+void Actor<StateEnum>::takeTurn(DirectionEnum newDirection) {
+	// allign player to center
+	sf::Vector2f center = currentTile->getCenterPosition();
 
-    if (!isReverse(direction, newDirection))
-        sprite.setPosition(center);
+	if (!isReverse(direction, newDirection))
+		sprite.setPosition(center);
 
-    direction = newDirection;
+	direction = newDirection;
 }
 
-bool Actor::isNearCenter()
+template<typename StateEnum>
+bool Actor<StateEnum>::isNearCenter()
 {
-    // Check if player center is near playerTile center
-    sf::Vector2f pacmanPosition = sprite.getPosition();
+	// Check if player center is near playerTile center
+	sf::Vector2f pacmanPosition = sprite.getPosition();
 
-    //sf::Vector2f playerPosition = player.getPosition();
-    sf::Vector2f tileCenterPosition = currentTile->getCenterPosition();
+	//sf::Vector2f playerPosition = player.getPosition();
+	sf::Vector2f tileCenterPosition = currentTile->getCenterPosition();
 
-    float diff = std::max(std::abs(pacmanPosition.x - tileCenterPosition.x),
-        std::abs(pacmanPosition.y - tileCenterPosition.y));
+	float diff = std::max(std::abs(pacmanPosition.x - tileCenterPosition.x),
+		std::abs(pacmanPosition.y - tileCenterPosition.y));
 
-    return diff < PACMAN_START_SPEED;
-
+	return diff < getSpeed();
 }
 
-void Actor::updateMovement()
+template<typename StateEnum>
+void Actor<StateEnum>::updateMovement(Game* game)
 {
+	//Turns
+	if (queuedDirection != DirectionEnum::NONE) {
+		Tile* nextTile = grid->nextTile(currentTile, queuedDirection);
+		if (nextTile->isLegal() && (isNearCenter() || isReverse(direction, queuedDirection))) {
+			this->takeTurn(queuedDirection);
+			queuedDirection = DirectionEnum::NONE;
+		}
+	}
 
+	// Real Movement 
+	if (direction == DirectionEnum::LEFT) {
+		sprite.move({ -getSpeed(), 0});
+	}
+	if (direction == DirectionEnum::RIGHT) {
+		sprite.move({ getSpeed(), 0 });
+	}
+	if (direction == DirectionEnum::DOWN) {
+		sprite.move({ 0, getSpeed() });
+	}
+	if (direction == DirectionEnum::UP) {
+		sprite.move({ 0, -getSpeed() });
+	}
 
-    //Turns
-    if (queuedDirection != DirectionEnum::NONE) {
-        Tile* nextTile = grid->nextTile(currentTile, queuedDirection);
-        if (nextTile->isLegal() && (isNearCenter() || isReverse(direction, queuedDirection))) {
-            this->takeTurn(queuedDirection);
-            queuedDirection = DirectionEnum::NONE;
-        }
-    }
+	// Check if outside of map for teleport
+	Tile* nextTile = grid->nextTile(currentTile, direction);
+	if (sprite.getPosition().x < -sprite.getLocalBounds().size.x) {
+		sprite.setPosition(nextTile->getCenterPosition() + sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
+	}
+	if (sprite.getPosition().x > RESOLUTION_X + sprite.getLocalBounds().size.x) {
+		sprite.setPosition(nextTile->getCenterPosition() - sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
+	}
 
-    // Real Movement 
-    if (direction == DirectionEnum::LEFT) {
-        sprite.move({ -speed, 0 });
-    }
-    if (direction == DirectionEnum::RIGHT) {
-        sprite.move({ speed, 0 });
-    }
-    if (direction == DirectionEnum::DOWN) {
-        sprite.move({ 0, speed });
-    }
-    if (direction == DirectionEnum::UP) {
-        sprite.move({ 0, -speed });
-    }
-
-    // Check if outside of map for teleport
-    Tile* nextTile = grid->nextTile(currentTile, direction);
-    if (sprite.getPosition().x < -sprite.getLocalBounds().size.x) {
-        sprite.setPosition(nextTile->getCenterPosition() + sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
-    }
-    if (sprite.getPosition().x > RESOLUTION_X + sprite.getLocalBounds().size.x) {
-        sprite.setPosition(nextTile->getCenterPosition() - sf::Vector2f{ nextTile->getRectangle().getSize().x * 1.f, 0.f });
-    }
+	// Expand movement logic in derived classes
+	// ...
 
 }
 
+template class Actor<PacmanState>;
+template class Actor<GhostState>;

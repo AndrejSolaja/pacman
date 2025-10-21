@@ -5,7 +5,7 @@ class Blinky : public Ghost
 public:
 	Blinky(Grid* grid);
 
-	void updateTarget(Actor& pacman) override;
+	void updateTarget(Pacman& pacman, std::vector<Ghost*> ghosts) override;
 
 private:
 

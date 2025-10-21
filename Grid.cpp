@@ -17,16 +17,16 @@ Grid::Grid(std::vector<std::string> gridLayout) : gridBackground(ResourceManager
 
 	for (int i = 0; i < rowCnt; i++) {
 		for (int j = 0; j < colCnt; j++) {
-			auto tileType = Tile::TileType::LEGAL;
-			auto foodType = Tile::FoodType::NONE;
+			auto tileType = TileType::LEGAL;
+			auto foodType = FoodType::NONE;
 			if (gridLayout[i][j] == 'X')
-				tileType = Tile::TileType::WALL;
+				tileType = TileType::WALL;
 			if (gridLayout[i][j] == 'O')
-				tileType = Tile::TileType::GHOST_START;
+				tileType = TileType::GHOST_START;
 			if (gridLayout[i][j] == '.')
-				foodType = Tile::FoodType::BASIC;
+				foodType = FoodType::BASIC;
 			if (gridLayout[i][j] == '@')
-				foodType = Tile::FoodType::BIG;
+				foodType = FoodType::BIG;
 
 			Tile tile = Tile(
 				i,
@@ -69,10 +69,10 @@ void Grid::render(sf::RenderWindow& window, bool showGrid) {
 	window.draw(gridBackground);
 	for (int i = 0; i < rowCnt; i++) {
 		for (int j = 0; j < colCnt; j++) {
+			if (grid[i][j].hasFood())
+				window.draw(grid[i][j].getFoodSprite());
 			if(showGrid)
 				window.draw(grid[i][j].getRectangle());
-			if(grid[i][j].hasFood())
-				window.draw(grid[i][j].getFoodSprite());
 		}
 	}
 
@@ -112,7 +112,7 @@ Tile* Grid::nextTile(Tile* srcTile, DirectionEnum direction)
 
 }
 
-float Grid::tileDistance(Tile* tile1, Tile* tile2)
+float Grid::tileDistance(Tile* tile1, Tile* tile2, Tile* currentTile)
 {
 	std::unordered_set<Tile*> visited;
 	std::vector<DirectionEnum> allDirections = { DirectionEnum::UP, DirectionEnum::DOWN, DirectionEnum::LEFT, DirectionEnum::RIGHT };
@@ -120,6 +120,9 @@ float Grid::tileDistance(Tile* tile1, Tile* tile2)
 
 	std::queue<Tile*> que;
 	que.push(tile1);
+
+	// Add this tile since ghost can't go backwards
+	visited.insert(currentTile);
 
 	while (!que.empty()) {
 		int n = que.size();
@@ -145,6 +148,11 @@ float Grid::tileDistance(Tile* tile1, Tile* tile2)
 		distance++;
 		
 
+	}
+	// In case target is in wall, calculate eucilidan distance instead
+	if (distance == 0) {
+		float x1 = tile1->getRow(), x2 = tile2->getRow(), y1 = tile1->getCol(), y2 = tile2->getCol();
+		distance = std::sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
 	}
 
 	return distance;

@@ -1,6 +1,13 @@
 #pragma once
 #include <ostream>
 
+enum class GhostArray {
+	BLINKY = 0,
+	PINKY = 1,
+	CLYDE = 2,
+	INKY = 3
+};
+
 enum class DirectionEnum {
 	NONE,
 	LEFT,
@@ -17,6 +24,24 @@ enum class GhostState {
 	DEAD
 };
 
+enum class PacmanState {
+	ALIVE,
+	FRIGHTENED,
+	DEAD
+};
+
+enum class TileType {
+	WALL,
+	LEGAL,
+	GHOST_START
+};
+
+enum class FoodType {
+	NONE,
+	BASIC,
+	BIG
+};
+
 inline std::ostream& operator<<(std::ostream& os, DirectionEnum dir) {
 	switch (dir) {
 	case DirectionEnum::NONE:  return os << "NONE";
@@ -24,6 +49,26 @@ inline std::ostream& operator<<(std::ostream& os, DirectionEnum dir) {
 	case DirectionEnum::RIGHT: return os << "RIGHT";
 	case DirectionEnum::UP:    return os << "UP";
 	case DirectionEnum::DOWN:  return os << "DOWN";
+	default:                   return os << "UNKNOWN";
+	}
+}
+
+inline std::ostream& operator<<(std::ostream& os, GhostState dir) {
+	switch (dir) {
+	case GhostState::BASE:  return os << "BASE";
+	case GhostState::CHASE:  return os << "CHASE";
+	case GhostState::SCATTER: return os << "SCATTER";
+	case GhostState::FRIGHTENED:    return os << "FRIGHTENED";
+	case GhostState::DEAD:  return os << "DEAD";
+	default:                   return os << "UNKNOWN";
+	}
+}
+
+inline std::ostream& operator<<(std::ostream& os, PacmanState dir) {
+	switch (dir) {
+	case PacmanState::ALIVE:  return os << "ALIVE";
+	case PacmanState::FRIGHTENED:  return os << "FRIGHTENED";
+	case PacmanState::DEAD: return os << "DEAD";
 	default:                   return os << "UNKNOWN";
 	}
 }

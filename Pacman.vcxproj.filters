@@ -54,6 +54,9 @@
     <ClCompile Include="Inky.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Zlatko.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game.hpp">
@@ -99,6 +102,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inky.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Zlatko.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

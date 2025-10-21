@@ -2,12 +2,13 @@
 #include "Pacman.hpp"
 
 Clyde::Clyde(Grid* grid)
-	: Ghost(sf::IntRect({ 457, 113 }, { 14, 14 }), { 12.5 * 24, 14.5 * 24 }, GHOST_START_SPEED, DirectionEnum::NONE, grid, & grid->getGrid()[14][16], & grid->getGrid()[29][1])
+	: Ghost(sf::IntRect({ 457, 113 }, { 14, 14 }), { 15.5 * 24, 17.5 * 24 }, GHOST_START_SPEED, DirectionEnum::NONE, grid, & grid->getGrid()[14][14], &grid->getGrid()[29][1])
 {
 	// BASE ANIMATION
 	//NONE ( Wont be used, but needs all directions defined )
 	Animation noneAnimation = Animation(&getSprite());
 	noneAnimation.addFrame({ sf::IntRect({457, 113}, {14, 14}), 0.1 });
+	noneAnimation.addFrame({ sf::IntRect({473, 113}, {14, 14}), 0.1 });
 	animationController.addStateAnimation(GhostState::BASE, DirectionEnum::NONE, noneAnimation);
 	animationController.addStateAnimation(GhostState::CHASE, DirectionEnum::NONE, noneAnimation);
 	animationController.addStateAnimation(GhostState::SCATTER, DirectionEnum::NONE, noneAnimation);
@@ -57,7 +58,19 @@ void Clyde::updateTarget(Pacman& pacman, std::vector<Ghost*> ghosts)
 	}
 	else {
 		// Clydes tactic
-		newTile = pacman.getCurrentTile();
+		// If distance betwwen Cylde and Pacman is more than 8 tiles, charge directly, otherwise go to scatter point
+
+		float x1 = ghosts[int(GhostArray::CLYDE)]->getCurrentTile()->getRow(), x2 = pacman.getCurrentTile()->getRow();
+		float y1 = ghosts[int(GhostArray::CLYDE)]->getCurrentTile()->getCol(), y2 = pacman.getCurrentTile()->getCol();
+		float distance = std::sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+
+		if (distance < 8) {
+			newTile = scatterTile;
+		}
+		else {
+			newTile = pacman.getCurrentTile();
+		}
+
 	}
 	// Apply changes only if needed
 	if (oldTile != newTile) {

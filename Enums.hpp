@@ -5,7 +5,8 @@ enum class GhostArray {
 	BLINKY = 0,
 	PINKY = 1,
 	CLYDE = 2,
-	INKY = 3
+	INKY = 3,
+	ZLATKO = 4
 };
 
 enum class DirectionEnum {

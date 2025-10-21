@@ -3,12 +3,13 @@
 #include <iostream>
 
 Blinky::Blinky(Grid* grid) 
-	: Ghost(sf::IntRect({ 457, 65 }, { 14, 14 }), { 13.5 * 24, 14.5 * 24 }, GHOST_START_SPEED, DirectionEnum::NONE, grid, &grid->getGrid()[12][14], &grid->getGrid()[1][26])
+	: Ghost(sf::IntRect({ 457, 65 }, { 14, 14 }), { 14.5 * 24, 14.5 * 24 }, GHOST_START_SPEED, DirectionEnum::NONE, grid, &grid->getGrid()[14][14], &grid->getGrid()[1][26])
 {
 	// BASE ANIMATION
 	//NONE ( Wont be used, but needs all directions defined )
 	Animation noneAnimation = Animation(&getSprite());
 	noneAnimation.addFrame({ sf::IntRect({457, 65}, {14, 14}), 0.1 });
+	noneAnimation.addFrame({ sf::IntRect({473, 65}, {14, 14}), 0.1 });
 	animationController.addStateAnimation(GhostState::BASE, DirectionEnum::NONE, noneAnimation);
 	animationController.addStateAnimation(GhostState::CHASE, DirectionEnum::NONE, noneAnimation);
 	animationController.addStateAnimation(GhostState::SCATTER, DirectionEnum::NONE, noneAnimation);

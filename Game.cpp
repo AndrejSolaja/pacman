@@ -8,6 +8,7 @@
 #include "Inky.hpp"
 #include "Pinky.hpp"
 #include "Clyde.hpp"
+#include "Zlatko.hpp"
 
 Game::Game()
     :window(sf::VideoMode({ RESOLUTION_X, RESOLUTION_Y }), "Pac-Man"), 
@@ -61,6 +62,7 @@ Game::Game()
     ghosts.push_back(new Pinky(&grid));     // Pinky(PINK) == 1
     ghosts.push_back(new Clyde(&grid));     // Cylde(ORANGE) == 2
     ghosts.push_back(new Inky(&grid));      // Inky(Blue) == 3
+    ghosts.push_back(new Zlatko(&grid));      // Zlatko(Green) == 4
 
 }
 
@@ -68,6 +70,7 @@ void Game::run()
 {
     
     sf::Clock clock;
+    this->pause();
     while (window.isOpen())
     {
         float dt = clock.restart().asSeconds();
@@ -98,6 +101,11 @@ void Game::handleEvents()
             // GRID TOGGLE
             if (keyPressed->scancode == sf::Keyboard::Scancode::G) {
                 showGrid = !showGrid;
+                continue;
+            }
+            // PAUSE TOGGLE
+            if (keyPressed->scancode == sf::Keyboard::Scancode::Space) {
+                togglePause();
                 continue;
             }
             // MOVEMENT
@@ -189,11 +197,25 @@ void Game::update(float delta)
         ghost->updateNextDirection();
     }
 
+    static float pinkyTimer = 5, inkyTimer = 10, clydeTimer = 15;
+    pinkyTimer -= delta; inkyTimer -= delta; clydeTimer -= delta;
     // Update Movement
     pacman.updateMovement(this);
-    for (auto& ghost : ghosts) {
-        ghost->updateMovement(this);
+
+    ghosts[int(GhostArray::BLINKY)]->updateMovement(this);
+    ghosts[int(GhostArray::ZLATKO)]->updateMovement(this);
+    if (pinkyTimer < 0) {
+        ghosts[int(GhostArray::PINKY)]->updateMovement(this);
     }
+    if (inkyTimer < 0) {
+        ghosts[int(GhostArray::INKY)]->updateMovement(this);
+    }
+    if (clydeTimer < 0) {
+        ghosts[int(GhostArray::CLYDE)]->updateMovement(this);
+    }
+
+
+
 
 }
 

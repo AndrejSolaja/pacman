@@ -134,6 +134,7 @@
     <ClCompile Include="Actor.cpp" />
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="Blinky.cpp" />
+    <ClCompile Include="Zlatko.cpp" />
     <ClCompile Include="Clyde.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Ghost.cpp" />
@@ -150,6 +151,7 @@
     <ClInclude Include="Animation.hpp" />
     <ClInclude Include="AnimationController.hpp" />
     <ClInclude Include="Blinky.hpp" />
+    <ClInclude Include="Zlatko.hpp" />
     <ClInclude Include="Clyde.hpp" />
     <ClInclude Include="Consts.hpp" />
     <ClInclude Include="Game.hpp" />

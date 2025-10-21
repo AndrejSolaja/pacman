@@ -32,6 +32,7 @@ public:
 
 	void pause() { running = false; }
 	void resume() { running = true; }
+	void togglePause() { running = !running; }
 	void triggerEnd() { 
 		pacman.setState(PacmanState::DEAD);
 		endingSequence = true; 

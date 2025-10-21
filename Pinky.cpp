@@ -3,12 +3,13 @@
 #include <iostream>
 
 Pinky::Pinky(Grid* grid)
-	: Ghost(sf::IntRect({ 457, 81 }, { 14, 14 }), { 12.5 * 24, 17.5 * 24 }, GHOST_START_SPEED, DirectionEnum::NONE, grid, & grid->getGrid()[14][14], & grid->getGrid()[1][1])
+	: Ghost(sf::IntRect({ 457, 81 }, { 14, 14 }), { 13.5 * 24, 17.5 * 24 }, GHOST_START_SPEED, DirectionEnum::NONE, grid, & grid->getGrid()[14][14], & grid->getGrid()[1][1])
 {
 	// BASE ANIMATION
 	//NONE ( Wont be used, but needs all directions defined )
 	Animation noneAnimation = Animation(&getSprite());
 	noneAnimation.addFrame({ sf::IntRect({457, 81}, {14, 14}), 0.1 });
+	noneAnimation.addFrame({ sf::IntRect({473, 81}, {14, 14}), 0.1 });
 	animationController.addStateAnimation(GhostState::BASE, DirectionEnum::NONE, noneAnimation);
 	animationController.addStateAnimation(GhostState::CHASE, DirectionEnum::NONE, noneAnimation);
 	animationController.addStateAnimation(GhostState::SCATTER, DirectionEnum::NONE, noneAnimation);
@@ -65,11 +66,33 @@ void Pinky::updateTarget(Pacman& pacman, std::vector<Ghost*> ghosts)
 			return;
 		}
 
-		Tile* tile = grid->nextTile(pacman.getCurrentTile(), pacman.getDirection());	// first
-		tile = grid->nextTile(tile, pacman.getDirection());								// second
- 		tile = grid->nextTile(tile, pacman.getDirection());								// third
+		int targetRow = pacman.getCurrentTile()->getRow();
+		int targetCol = pacman.getCurrentTile()->getCol();
+		
 
-		newTile = grid->nextTile(tile, pacman.getDirection());							// fourth
+		if (pacman.getDirection() == DirectionEnum::LEFT) {
+			targetCol -= 4;
+		}
+		if (pacman.getDirection() == DirectionEnum::RIGHT) {
+			targetCol += 4;
+		}
+		if (pacman.getDirection() == DirectionEnum::DOWN) {
+			targetRow += 4;
+		}
+		if (pacman.getDirection() == DirectionEnum::UP) {
+			targetRow -= 4;
+		}
+
+		targetRow = std::clamp(targetRow, 0, grid->getRowCnt() - 1);
+		targetCol = std::clamp(targetCol, 0, grid->getColCnt() - 1);
+		
+		newTile = &grid->getGrid()[targetRow][targetCol];
+
+		//Tile* tile = grid->nextTile(pacman.getCurrentTile(), pacman.getDirection());	// first
+		//tile = grid->nextTile(tile, pacman.getDirection());								// second
+ 	//	tile = grid->nextTile(tile, pacman.getDirection());								// third
+
+		//newTile = grid->nextTile(tile, pacman.getDirection());							// fourth
 	}
 
 	// Apply changes only if needed
